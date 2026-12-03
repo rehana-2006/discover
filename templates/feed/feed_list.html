@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 18px;">
+    <h1>{{ title }}</h1>
+    {% if subtitle %}
+        <p style="color: var(--text-secondary); margin-top: 4px;">{{ subtitle }}</p>
+    {% endif %}
+</div>
+
+{% if videos %}
+    <div class="video-grid">
+        {% for video in videos %}
+            {% include 'includes/video_card.html' with video=video %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Nothing here yet.</p>
+    </div>
+{% endif %}
+{% endblock %}

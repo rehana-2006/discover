@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}My Videos - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h1>Creator Studio &mdash; My Videos</h1>
+    <a href="{% url 'videos:upload' %}" class="btn btn-primary">+ Upload Video</a>
+</div>
+
+{% if videos %}
+    <div class="card" style="overflow-x:auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Visibility</th>
+                    <th>Status</th>
+                    <th>Views</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for video in videos %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'videos:detail' video.id %}">{{ video.title }}</a>
+                        </td>
+                        <td>{{ video.category.name|default:"—" }}</td>
+                        <td>{{ video.get_visibility_display }}</td>
+                        <td>
+                            <span class="badge badge-{{ video.processing_status }}">
+                                {{ video.get_processing_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ video.view_count }}</td>
+                        <td style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <a href="{% url 'videos:edit' video.id %}" class="btn btn-secondary btn-sm">Edit</a>
+                            {% if video.processing_status == 'failed' or video.processing_status == 'pending' %}
+                                <form action="{% url 'videos:retry' video.id %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-secondary btn-sm">Retry</button>
+                                </form>
+                            {% endif %}
+                            <form action="{% url 'videos:delete' video.id %}" method="post" onsubmit="return confirm('Delete this video?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p style="margin-bottom: 14px;">You haven't uploaded any videos yet.</p>
+        <a href="{% url 'videos:upload' %}" class="btn btn-primary">Upload your first video</a>
+    </div>
+{% endif %}
+{% endblock %}

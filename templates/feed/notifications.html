@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 18px;">Notifications</h1>
+{% if notifications %}
+    <div class="card" style="padding: 0;">
+        {% for n in notifications %}
+            <div style="padding: 14px 18px; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <div>
+                    {% if n.target_url %}
+                        <a href="{{ n.target_url }}" style="color:var(--text-primary);">{{ n.message }}</a>
+                    {% else %}
+                        <span>{{ n.message }}</span>
+                    {% endif %}
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+                        {{ n.created_at|timesince }} ago
+                    </div>
+                </div>
+                {% if not n.is_read %}
+                    <span class="badge" style="color:var(--accent);">New</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>You're all caught up.</p>
+    </div>
+{% endif %}
+{% endblock %}

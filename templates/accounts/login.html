@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Log in - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<div class="form-container card">
+    <h1 style="margin-bottom: 16px;">Log in</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+            <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top: 8px;">Log in</button>
+    </form>
+    <p style="margin-top: 16px; font-size: 0.9rem; color: var(--text-secondary);">
+        <a href="{% url 'accounts:password_reset' %}">Forgot your password?</a>
+    </p>
+    <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-secondary);">
+        Don't have an account? <a href="{% url 'accounts:register' %}">Sign up</a>
+    </p>
+</div>
+{% endblock %}

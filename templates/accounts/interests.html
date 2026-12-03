@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Select Interests - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<div class="form-container card">
+    <h1 style="margin-bottom: 8px;">What are you interested in?</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 18px; font-size: 0.92rem;">
+        Select categories you enjoy so DiscoverPlatform can personalize your feed.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+            {% for checkbox in form.categories %}
+                <label class="pill" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                    {{ checkbox.tag }} {{ checkbox.choice_label }}
+                </label>
+            {% empty %}
+                <p style="color: var(--text-muted);">No categories available yet.</p>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary">Save interests</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile.name }} - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<div class="channel-header">
+    <div class="channel-info">
+        {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="{{ profile.name }}" class="avatar-lg">
+        {% else %}
+            <div class="avatar-lg">{{ creator.username|slice:":1"|upper }}</div>
+        {% endif %}
+        <div>
+            <h1>{{ profile.name }}</h1>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                @{{ creator.username }} &middot; {{ subscriber_count }} subscriber{{ subscriber_count|pluralize }} &middot; {{ videos|length }} video{{ videos|length|pluralize }}
+            </p>
+            {% if profile.bio %}
+                <p style="margin-top: 8px; max-width: 640px;">{{ profile.bio }}</p>
+            {% endif %}
+            {% if profile.website %}
+                <p style="margin-top: 4px; font-size: 0.88rem;">
+                    <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer">{{ profile.website }}</a>
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div>
+        {% if is_owner %}
+            <a href="{% url 'accounts:edit_profile' %}" class="btn btn-secondary">Edit profile</a>
+            <a href="{% url 'videos:upload' %}" class="btn btn-primary">Upload video</a>
+        {% elif user.is_authenticated %}
+            <form action="{% url 'accounts:toggle_subscribe' creator.username %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn {% if is_subscribed %}btn-secondary{% else %}btn-primary{% endif %}">
+                    {% if is_subscribed %}Subscribed{% else %}Subscribe{% endif %}
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-primary">Subscribe</a>
+        {% endif %}
+    </div>
+</div>
+
+<h2 style="margin-bottom: 16px;">Videos</h2>
+{% if videos %}
+    <div class="video-grid">
+        {% for video in videos %}
+            {% include 'includes/video_card.html' with video=video %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>No videos published yet.</p>
+    </div>
+{% endif %}
+{% endblock %}

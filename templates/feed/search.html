@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Search{% if query %}: {{ query }}{% endif %} - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 16px;">
+    {% if query %}Search results for "{{ query }}"{% else %}Search DiscoverPlatform{% endif %}
+</h1>
+
+{% if videos %}
+    <div class="video-grid">
+        {% for video in videos %}
+            {% include 'includes/video_card.html' with video=video %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        {% if query %}
+            <p>No videos matched "{{ query }}".</p>
+        {% else %}
+            <p>Enter a search term above to discover videos.</p>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+<article class="video-card">
+    <a href="{% url 'videos:detail' video.id %}" class="video-thumb-wrap">
+        {% if video.thumbnail %}
+            <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}" class="video-thumb" loading="lazy">
+        {% else %}
+            <div class="video-thumb-placeholder">No thumbnail</div>
+        {% endif %}
+        {% if video.duration %}
+            <span class="duration-badge">{{ video.duration_formatted }}</span>
+        {% endif %}
+    </a>
+    <div class="video-meta">
+        <a href="{% url 'accounts:profile' video.creator.username %}" class="avatar-sm">
+            {% if video.creator.profile.avatar %}
+                <img src="{{ video.creator.profile.avatar.url }}" alt="{{ video.creator.username }}" class="avatar-sm">
+            {% else %}
+                {{ video.creator.username|slice:":1"|upper }}
+            {% endif %}
+        </a>
+        <div style="min-width:0;">
+            <a href="{% url 'videos:detail' video.id %}" class="video-title">{{ video.title }}</a>
+            <div class="video-submeta">
+                <a href="{% url 'accounts:profile' video.creator.username %}" style="color:inherit;">
+                    {{ video.creator.profile.name }}
+                </a>
+                &middot; {{ video.view_count }} views
+                {% if video.category %}&middot; {{ video.category.name }}{% endif %}
+            </div>
+        </div>
+    </div>
+</article>

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Creator Analytics - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 20px;">Creator Analytics</h1>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Views</div>
+        <div class="kpi-value">{{ metrics.total_views }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Total Watch Time</div>
+        <div class="kpi-value">{{ metrics.total_watch_formatted }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Avg. Watch Duration</div>
+        <div class="kpi-value">{{ metrics.avg_watch_formatted }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Subscribers</div>
+        <div class="kpi-value">{{ metrics.total_subscribers }}</div>
+        <div style="font-size:0.78rem; color:var(--success); margin-top:4px;">+{{ metrics.new_subscribers_30d }} last 30d</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Total Likes</div>
+        <div class="kpi-value">{{ metrics.total_likes }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Total Comments</div>
+        <div class="kpi-value">{{ metrics.total_comments }}</div>
+    </div>
+</div>
+
+<h2 style="margin-bottom: 12px;">Top Performing Content</h2>
+{% if metrics.top_videos %}
+    <div class="card" style="overflow-x:auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Video</th>
+                    <th>Views</th>
+                    <th>Likes</th>
+                    <th>Comments</th>
+                    <th>Published</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for video in metrics.top_videos %}
+                    <tr>
+                        <td><a href="{% url 'videos:detail' video.id %}">{{ video.title }}</a></td>
+                        <td>{{ video.view_count }}</td>
+                        <td>{{ video.likes_count }}</td>
+                        <td>{{ video.comments_count }}</td>
+                        <td>{{ video.created_at|date:"M d, Y" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Upload videos to see performance analytics.</p>
+    </div>
+{% endif %}
+{% endblock %}

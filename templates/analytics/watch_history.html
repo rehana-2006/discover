@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Watch History - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h1>Watch History</h1>
+    {% if history %}
+        <form action="{% url 'analytics:clear_history' %}" method="post" onsubmit="return confirm('Clear all watch history?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Clear history</button>
+        </form>
+    {% endif %}
+</div>
+
+{% if history %}
+    <div class="video-grid">
+        {% for item in history %}
+            {% include 'includes/video_card.html' with video=item.video %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Your watch history is empty.</p>
+    </div>
+{% endif %}
+{% endblock %}

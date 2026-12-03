@@ -1,0 +1,38 @@
+<header class="navbar">
+    <div class="navbar-left">
+        <button id="sidebar-toggle" class="icon-btn" type="button" aria-label="Toggle navigation">&#9776;</button>
+        <a href="{% url 'feed:home' %}" class="brand">
+            <span class="brand-badge">&#9654;</span>
+            <span class="brand-text">DiscoverPlatform</span>
+        </a>
+    </div>
+
+    <form class="search-form" action="{% url 'feed:search' %}" method="get" autocomplete="off">
+        <input
+            id="global-search-input"
+            class="search-input"
+            type="search"
+            name="q"
+            placeholder="Search videos, creators, categories..."
+            value="{{ request.GET.q|default:'' }}"
+        >
+        <button class="search-btn" type="submit">Search</button>
+        <div id="search-suggestions" class="search-suggestions"></div>
+    </form>
+
+    <div class="navbar-right">
+        {% if user.is_authenticated %}
+            <a href="{% url 'videos:upload' %}" class="btn btn-secondary btn-sm">+ Upload</a>
+            <a href="{% url 'accounts:profile' user.username %}" class="btn btn-secondary btn-sm">
+                {{ user.username }}
+            </a>
+            <form action="{% url 'accounts:logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+            </form>
+        {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-sm">Log in</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Sign up</a>
+        {% endif %}
+    </div>
+</header>

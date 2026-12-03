@@ -1,0 +1,33 @@
+<aside id="sidebar" class="sidebar">
+    <div class="sidebar-section">
+        <a href="{% url 'feed:home' %}" class="sidebar-link {% if active_nav == 'home' %}active{% endif %}">Home</a>
+        <a href="{% url 'feed:trending' %}" class="sidebar-link {% if active_nav == 'trending' %}active{% endif %}">Trending</a>
+        <a href="{% url 'feed:latest' %}" class="sidebar-link {% if active_nav == 'latest' %}active{% endif %}">Latest</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'feed:following' %}" class="sidebar-link {% if active_nav == 'following' %}active{% endif %}">Following</a>
+        {% endif %}
+    </div>
+
+    {% if user.is_authenticated %}
+        <div class="sidebar-section">
+            <div class="sidebar-heading">Library</div>
+            <a href="{% url 'feed:saved' %}" class="sidebar-link {% if active_nav == 'saved' %}active{% endif %}">Saved Videos</a>
+            <a href="{% url 'analytics:watch_history' %}" class="sidebar-link {% if active_nav == 'history' %}active{% endif %}">Watch History</a>
+            <a href="{% url 'feed:notifications' %}" class="sidebar-link {% if active_nav == 'notifications' %}active{% endif %}">Notifications</a>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-heading">Creator Studio</div>
+            <a href="{% url 'videos:upload' %}" class="sidebar-link {% if active_nav == 'upload' %}active{% endif %}">Upload Video</a>
+            <a href="{% url 'videos:manage' %}" class="sidebar-link {% if active_nav == 'manage' %}active{% endif %}">My Videos</a>
+            <a href="{% url 'analytics:creator_dashboard' %}" class="sidebar-link {% if active_nav == 'analytics' %}active{% endif %}">Analytics</a>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-heading">Account</div>
+            <a href="{% url 'accounts:profile' user.username %}" class="sidebar-link">My Channel</a>
+            <a href="{% url 'accounts:interests' %}" class="sidebar-link">Interests</a>
+            <a href="{% url 'accounts:settings' %}" class="sidebar-link">Settings</a>
+        </div>
+    {% endif %}
+</aside>

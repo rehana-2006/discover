@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ video.title }} - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<div class="watch-layout">
+    <div>
+        <div class="player-wrapper">
+            <video
+                id="video-player"
+                controls
+                preload="metadata"
+                data-video-id="{{ video.id }}"
+                data-resume-position="{{ resume_position }}"
+                {% if video.thumbnail %}poster="{{ video.thumbnail.url }}"{% endif %}
+            >
+                <source src="{% url 'videos:stream' video.id %}" type="video/mp4">
+                Your browser does not support HTML5 video playback.
+            </video>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; flex-wrap:wrap;">
+            <h1 style="font-size:1.35rem;">{{ video.title }}</h1>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <label for="playback-speed" style="font-size:0.84rem; color:var(--text-secondary);">Speed:</label>
+                <select id="playback-speed" style="width:auto; padding:4px 8px; font-size:0.84rem;">
+                    <option value="0.5">0.5x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2x</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <a href="{% url 'accounts:profile' video.creator.username %}" class="avatar-sm">
+                    {% if video.creator.profile.avatar %}
+                        <img src="{{ video.creator.profile.avatar.url }}" alt="{{ video.creator.username }}" class="avatar-sm">
+                    {% else %}
+                        {{ video.creator.username|slice:":1"|upper }}
+                    {% endif %}
+                </a>
+                <div>
+                    <a href="{% url 'accounts:profile' video.creator.username %}" style="font-weight:600; color:var(--text-primary);">
+                        {{ video.creator.profile.name }}
+                    </a>
+                    <div style="font-size:0.82rem; color:var(--text-secondary);">
+                        {{ subscriber_count }} subscriber{{ subscriber_count|pluralize }}
+                    </div>
+                </div>
+                {% if user.is_authenticated and user != video.creator %}
+                    <form action="{% url 'accounts:toggle_subscribe' video.creator.username %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm {% if is_subscribed %}btn-secondary{% else %}btn-primary{% endif %}">
+                            {% if is_subscribed %}Subscribed{% else %}Subscribe{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+            <div class="action-buttons">
+                {% if user.is_authenticated %}
+                    <button
+                        type="button"
+                        class="btn btn-sm {% if user_liked %}btn-primary{% else %}btn-secondary{% endif %} js-interact"
+                        data-url="{% url 'feed:interact' video.id 'like' %}"
+                        data-type="like"
+                    >
+                        &#128077; Like (<span id="like-count">{{ like_count }}</span>)
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-sm {% if user_disliked %}btn-primary{% else %}btn-secondary{% endif %} js-interact"
+                        data-url="{% url 'feed:interact' video.id 'dislike' %}"
+                        data-type="dislike"
+                    >
+                        &#128078; Dislike (<span id="dislike-count">{{ dislike_count }}</span>)
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-sm {% if user_saved %}btn-primary{% else %}btn-secondary{% endif %} js-interact"
+                        data-url="{% url 'feed:interact' video.id 'save' %}"
+                        data-type="save"
+                    >
+                        {% if user_saved %}Saved{% else %}Save{% endif %}
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-secondary js-interact"
+                        data-url="{% url 'feed:interact' video.id 'share' %}"
+                        data-type="share"
+                    >
+                        Share
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-secondary js-interact"
+                        data-url="{% url 'feed:interact' video.id 'not_interested' %}"
+                        data-type="not_interested"
+                    >
+                        Not interested
+                    </button>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-secondary">&#128077; {{ like_count }}</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 22px;">
+            <div style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:8px;">
+                {{ video.view_count }} views &middot;
+                {% if video.published_at %}{{ video.published_at|date:"M d, Y" }}{% else %}{{ video.created_at|date:"M d, Y" }}{% endif %}
+                {% if video.category %}&middot; <a href="{% url 'feed:category' video.category.slug %}">{{ video.category.name }}</a>{% endif %}
+            </div>
+            <p style="white-space:pre-line;">{{ video.description|default:"No description provided." }}</p>
+        </div>
+
+        <section>
+            <h2 style="font-size:1.1rem; margin-bottom:14px;">Comments ({{ comments|length }})</h2>
+            {% if user.is_authenticated %}
+                <form action="{% url 'feed:add_comment' video.id %}" method="post" style="margin-bottom:20px;">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <textarea name="body" rows="2" placeholder="Add a comment..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Comment</button>
+                </form>
+            {% else %}
+                <p style="color:var(--text-secondary); margin-bottom:16px;">
+                    <a href="{% url 'accounts:login' %}">Log in</a> to post a comment.
+                </p>
+            {% endif %}
+
+            {% for comment in comments %}
+                <div class="comment-item">
+                    <div style="font-size:0.88rem; font-weight:600;">
+                        {{ comment.author.profile.name }}
+                        <span style="color:var(--text-muted); font-weight:400; margin-left:6px;">
+                            {{ comment.created_at|timesince }} ago
+                        </span>
+                    </div>
+                    <p style="margin: 6px 0;">{{ comment.body }}</p>
+
+                    {% if user.is_authenticated %}
+                        <details style="margin-top:6px;">
+                            <summary style="cursor:pointer; font-size:0.82rem; color:var(--text-secondary);">Reply</summary>
+                            <form action="{% url 'feed:add_comment' video.id %}" method="post" style="margin-top:8px;">
+                                {% csrf_token %}
+                                <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                                <div class="form-group" style="margin-bottom:8px;">
+                                    <textarea name="body" rows="2" placeholder="Write a reply..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-secondary btn-sm">Reply</button>
+                            </form>
+                        </details>
+                    {% endif %}
+
+                    {% if comment.replies.all %}
+                        <div class="comment-replies">
+                            {% for reply in comment.replies.all %}
+                                {% if not reply.is_removed %}
+                                    <div style="padding: 6px 0;">
+                                        <div style="font-size:0.84rem; font-weight:600;">
+                                            {{ reply.author.profile.name }}
+                                            <span style="color:var(--text-muted); font-weight:400; margin-left:6px;">
+                                                {{ reply.created_at|timesince }} ago
+                                            </span>
+                                        </div>
+                                        <p style="margin-top:4px; font-size:0.9rem;">{{ reply.body }}</p>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p style="color:var(--text-muted);">No comments yet.</p>
+            {% endfor %}
+        </section>
+    </div>
+
+    <aside>
+        <h3 style="margin-bottom: 14px; font-size: 1rem;">Up Next</h3>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+            {% for rel in related_videos %}
+                {% include 'includes/video_card.html' with video=rel %}
+            {% empty %}
+                <p style="color:var(--text-muted); font-size:0.9rem;">No related videos yet.</p>
+            {% endfor %}
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/player.js' %}"></script>
+<script src="{% static 'js/feed.js' %}"></script>
+{% endblock %}

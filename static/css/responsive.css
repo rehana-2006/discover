@@ -1,0 +1,40 @@
+@media (max-width: 1080px) {
+    .watch-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 8px 0 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 18px 16px 40px;
+    }
+}
+
+@media (max-width: 640px) {
+    .navbar {
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .brand-text {
+        display: none;
+    }
+
+    .search-form {
+        max-width: none;
+    }
+
+    .video-grid {
+        grid-template-columns: 1fr;
+    }
+}

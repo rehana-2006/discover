@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - DiscoverPlatform{% endblock %}
+
+{% block content %}
+<div class="category-pills">
+    <a href="{% url 'feed:home' %}" class="pill {% if not selected_slug %}active{% endif %}">All</a>
+    {% for cat in categories %}
+        <a href="{% url 'feed:home' %}?category={{ cat.slug }}" class="pill {% if selected_slug == cat.slug %}active{% endif %}">
+            {{ cat.name }}
+        </a>
+    {% endfor %}
+</div>
+
+{% if videos %}
+    <div class="video-grid">
+        {% for video in videos %}
+            {% include 'includes/video_card.html' with video=video %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h2 style="margin-bottom:8px;">No videos found</h2>
+        <p style="margin-bottom:16px;">Be the first to upload content or try another category.</p>
+        {% if user.is_authenticated %}
+            <a href="{% url 'videos:upload' %}" class="btn btn-primary">Upload Video</a>
+        {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary">Create an account</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
